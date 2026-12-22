@@ -8,7 +8,10 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent
 CLIENTS = ('qx','sr')
-NAMES = ('ai','ai-core','media','all','standard','extra-cdn','google-shared')
+NAMES = ('ai','ai-core','media','all','standard','extra-cdn','google-shared','social','sites')
+NOTEBOOK = """notebook.googleapis.com notebook-pa.googleapis.com
+    notebooklm-pa.clients6.google.com notebooklm.clients6.google.com
+    labstailwind-pa.googleapis.com labstailwind-pa.clients6.google.com""".split()
 
 
 # Independent checkpoints for 2026-12-22. Compare these with upstream when refreshing.
@@ -123,7 +126,7 @@ class TestRules(unittest.TestCase):
                 cloudcode-pa.googleapis.com aistudio.google.com
                 alkalimakersuite-pa.clients6.google.com webchannel-alkalimakersuite-pa.clients.google.com
                 geminiweb-pa.clients6.google.com generativelanguage.googleapis.com
-                notebooklm.google.com""",
+                notebooklm.google.com """ + ' '.join(NOTEBOOK),
             'google-shared': """www.google.com accounts.google.com oauth2.googleapis.com
                 www.googleapis.com www.gstatic.com lh3.googleusercontent.com
                 oauthaccountmanager.googleapis.com cloudresourcemanager.clients6.google.com
@@ -132,12 +135,13 @@ class TestRules(unittest.TestCase):
                 ssl.gstatic.com lh5.googleusercontent.com lh3.google.com
                 content-push.googleapis.com work.fife.usercontent.google.com
                 contribution.usercontent.google.com""",
-            'media': """x.com api.x.com twitter.com pbs.twimg.com video.twimg.com
+            'social': """x.com api.x.com twitter.com pbs.twimg.com video.twimg.com
                 abs.twimg.com ton.twitter.com twitter.map.fastly.net t.me web.telegram.org
                 cdn1.telegram-cdn.org cdn-telegram.org 149.154.167.51 91.108.56.100
-                2001:b28:f23d::1 2a0a:f280:1::10 hanime1.me vdownload.hembed.com
-                1497203185.rsc.cdn77.org nhentai.net t1.nhentai.net i2.nhentai.net
+                2001:b28:f23d::1 2a0a:f280:1::10
                 95.161.76.100 95.161.76.101 194.221.250.50""",
+            'sites': """hanime1.me vdownload.hembed.com 1497203185.rsc.cdn77.org
+                nhentai.net t1.nhentai.net i2.nhentai.net""",
             'extra-cdn': 'sb-cd.com a.sacdnssedge.com growcdnssedge.com',
             'outside': """notx.com eviltwimg.com x.com.example.org www.google.com.example.org
                 www.youtube.com i.ytimg.com maps.google.com mail.google.com drive.google.com
@@ -159,8 +163,8 @@ class TestRules(unittest.TestCase):
                 for group, targets in samples.items():
                     allowed = (group == name or
                                (name in ('all','ai') and group in ('ai-core','google-shared')) or
-                               (name == 'standard' and group in ('ai-core','media')) or
-                               (name == 'all' and group == 'media'))
+                               (name == 'standard' and group == 'ai-core') or
+                               (name in ('media','standard','all') and group in ('social','sites')))
                     for target in targets.split():
                         self.assertEqual(matches(rules,target), allowed, (c,name,target))
 
@@ -181,7 +185,7 @@ class TestRules(unittest.TestCase):
     def test_telegram_checkpoints(self):
         self.assertEqual((len(PUBLISHED_NETS),len(DC_ADDRESSES),len(IOS_SEEDS)), (14,21,11))
         for client in CLIENTS:
-            for name in ('media','all','standard'):
+            for name in ('media','all','standard','social'):
                 rules = parse(client,name)
                 actual = {v for k,v,_ in rules if k.startswith('v')}
                 extras = {'95.161.76.100/32','95.161.76.101/32','194.221.250.50/32'}
@@ -195,13 +199,13 @@ class TestRules(unittest.TestCase):
             'AI': """gemini.google.com webchannel-robinfrontend-pa.googleapis.com aistudio.google.com
                 alkalimakersuite-pa.clients6.google.com generativelanguage.googleapis.com
                 geminiweb-pa.clients6.google.com antigravity.google.com aicode.googleapis.com
-                daily-cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com""".split(),
+                daily-cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com""".split()+NOTEBOOK,
             'X': """x.com api.x.com t.co api.twitter.com video.twimg.com pbs.twimg.com abs.twimg.com
                 prod-fastly-us-east-1.video.pscp.tv twitter.map.fastly.net""".split(),
             'Telegram': ['t.me','web.telegram.org','cdn1.telegram-cdn.org',*sorted(DC_ADDRESSES)],
             'Hanime1': ['hanime1.me','vdownload.hembed.com','1497203185.rsc.cdn77.org'],
             'NH': ['nhentai.net']+[f'{p}{n}.nhentai.net' for p in ('i','t') for n in ('',1,2,3,4)]}
-        self.assertEqual(sum(map(len,cases.values())),57)
+        self.assertEqual(sum(map(len,cases.values())),63)
         for client in CLIENTS:
             rules = parse(client,'standard')
             rejects = [('suffix',d,'reject') for d in AD_EXCEPTIONS]
@@ -216,6 +220,25 @@ class TestRules(unittest.TestCase):
                 winner = next(r for r in ads_first if matches([r],target))
                 self.assertEqual(winner[2],'reject')
                 self.assertTrue(matches(rules,target),target)  # order really matters
+
+    def test_independent_rollback(self):
+        for c in CLIENTS:
+            social, sites, ai = (parse(c,n) for n in ('social','sites','ai'))
+            self.assertEqual((len(social),len(sites),len(ai)), (48,4,114))
+            self.assertCountEqual(social+sites, parse(c,'media'))
+            self.assertEqual({v for k,v,p in sites},
+                             {'hanime1.me','hembed.com','1497203185.rsc.cdn77.org','nhentai.net'})
+            for kind,host,_ in sites:
+                self.assertFalse(matches(ai+social,host))
+                self.assertFalse(matches(ai+social,'i1.'+host))
+            for host in NOTEBOOK:
+                self.assertIn(('exact',host,'proxy' if c == 'qx' else ''),ai)
+                self.assertFalse(matches(social+sites,host))
+            for host in ('accounts.google.com','oauth2.googleapis.com','gemini.google.com',
+                         'notebook.google.com','notebooklm-pa.googleapis.com', *NOTEBOOK):
+                hits = [r for r in ai+social+sites if matches([r],host)]
+                self.assertEqual(len(hits), 1, (c,host,hits))
+                self.assertIn(hits[0],ai)
 
     def test_suffix_boundaries_and_exact_hosts(self):
         for client in CLIENTS:

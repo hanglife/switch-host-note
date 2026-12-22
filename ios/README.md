@@ -1,16 +1,32 @@
 # Quantumult X 与 Shadowrocket 分流资源
 
-**2026.12.22.2** · 首选 140 条标准版。标准版本身未改，文件头仍为 2026.12.22.1。本次更新了 Google 兼容规则和复测用例。详见[五个场景的测试记录](./VERIFICATION.md)。
+**2026.12.22.3** · 增加笔记本接口，新增可独立停用的社交、网站两份列表。已有资源的媒体策略未变。详见[测试记录](./VERIFICATION.md)。
 
 只添加分流，保留已有节点订阅、广告规则、重写、DNS 和兜底。不需要安装证书或脚本。两端的规则范围相同，格式不同。
 
-## 快速安装
+## 出现连接错误时，先恢复原分流
+
+1. 在 QX「分流 → 引用」里取消勾选本目录的所有资源，保留原配置。在原来的规则模式下重连，使用同一网络、同一节点、Safari 无痕窗口复测。只需停用，不必删除策略或证书。
+2. 如果两站恢复，先让它们沿用旧配置。需要补笔记本时只添加下表第一行，需要分开调整 X 和 Telegram 的共同出口时再加第二行。第三行留到找到两个站点都可用的具体节点时再试。每次只加一条，保存后重连。不要同时启用标准版、合并版或媒体整包。
+3. 如果仍然出现 TLS 协议错误，记录「网络活动」里失败主机的命中规则、实际节点和错误。长按风车临时切到「全部代理」，用同一具体节点复测，测完恢复规则模式。若仍失败，比较 SR 的同一条线路，核对协议和重写记录。不要跳过证书校验。
+
+| 独立订阅 | QX | SR | 验收条件 |
+| --- | --- | --- | --- |
+| Google AI 兼容版 · 114 条 | [ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai.list) | [ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/ai.list) | 登录、Gemini、笔记本实际走同一节点。包含 20 个其他 Google 服务也会用到的主机 |
+| 只接管 X 和 Telegram · 48 条 | [social.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/social.list) | [social.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/social.list) | X、Telegram 的图像和视频可加载 |
+| 仅两站及其媒体主机 · 4 条 | [sites.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/sites.list) | [sites.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/sites.list) | 先测两站主页，再测图片和视频。停用此项即可撤销这四条 |
+
+**QX** 在「分流 → 引用」点击链条加号，粘贴单条 QX 地址。关闭解析器和插入资源，开启策略偏好，指定对应的手选组。放在原 Google Voice 之后、原 Ai-In-One 之前。**SR** 以 RULE-SET 引用对应的 SR 地址，分别指定策略，位置见下文。
+
+**手选方法** 在 QX 首页点 Σ+ 建立 Static 组，切到手动引用。在「更多」中点一条具体服务器旁的绿色加号，点右上角勾保存，再在首页展开这个组，选中刚才加入的服务器。不要只把节点加进备选列表。给 AI 和媒体指定不同的组可以独立切换。内置 PROXY 跟随首页选择，DIRECT 直连，REJECT 拒绝请求。选择美国节点等地区组会继续跟随该组的选择。
+
+## 标准版安装 · 已确认线路可用时使用
 
 ### Quantumult X · 墨鱼默认配置
 
 1. 确认已存在「美国节点」。在首页展开策略组，点最右侧的 **Σ+**，新建名为 **媒体手选** 的 `Static` 手动选择组。点右上角 `<>` 切到手动引用，选择一条已验证播放流畅的具体线路并保存。确认组内确实选中了有效节点。不要修改原有 PROXY 的选择。墨鱼公开模板中的「美国节点」是自动测速组，若需固定 AI 出口，使用下方分开订阅方案。
 2. 用 iPhone [一键追加标准版到 Quantumult X](https://quantumult.app/x/open-app/add-resource?remote-resource=%7B%22filter_remote%22%3A%5B%22https%3A%2F%2Fraw.githubusercontent.com%2Fhanglife%2Fswitch-host-note%2Fmain%2Fios%2Fqx%2Fstandard.list%2C%20tag%3DAI-Media%2C%20update-interval%3D86400%2C%20opt-parser%3Dfalse%2C%20enabled%3Dtrue%22%5D%7D)。这条[官方导入链接](https://github.com/crossutility/Quantumult-X/blob/master/url-scheme.md)仅追加一个分流资源，不会替换整份配置。若浏览器没有唤起 QX，回到「分流 → 引用」，点右上角链条加号，粘贴下方地址。两种方式选一种。
-3. 标准版中 **88** 条 Google AI 规则使用「美国节点」，**52** 条媒体规则使用「媒体手选」。关闭 **策略偏好** 以保留两种策略，关闭 **资源解析器** 以免转换原生规则，关闭 **插入资源** 以保留本地优先级。更新周期 24 小时。
+3. 标准版中 **94** 条 Google AI 规则使用「美国节点」，**52** 条媒体规则使用「媒体手选」。关闭 **策略偏好** 以保留两种策略，关闭 **资源解析器** 以免转换原生规则，关闭 **插入资源** 以保留本地优先级。更新周期 24 小时。
 4. 长按新条目，拖动右侧手柄，把它放在「Google Voice」之后、「Ai-In-One」之前。保留上方规则修正、广告终结者和微信直连。保持「规则模式」，更新后重新连接，重新打开要测试的 App。
 
 ```text
@@ -38,16 +54,16 @@ https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/standard
 | QX | [qx/google-shared.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/google-shared.list) | 内置「美国节点」。关闭策略偏好、解析器、插入资源。若使用自建 AI 组则开启策略偏好并选择该组 |
 | SR | [sr/google-shared.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/google-shared.list) | 新增 RULE-SET，指定与 AI 一致的策略 |
 
-补充版包括 `accounts.google.com`、`www.google.com`、`lh3.googleusercontent.com` 等 17 个共用主机和本次新增的 3 个上传与下载主机。分流按主机生效，其他应用访问这些主机时也会改道。停用补充版即可恢复原有路径。标准版默认不覆盖这 20 个主机。若已使用 `ai.list` 或 `all.list`，刷新原资源即可，不要再叠加补充版。
+补充版包括 `accounts.google.com`、`www.google.com`、`lh3.googleusercontent.com` 等 17 个共用主机和3 个上传与下载主机。分流按主机生效，其他应用访问这些主机时也会改道。停用补充版即可恢复原有路径。标准版默认不覆盖这 20 个主机。若已使用 `ai.list` 或 `all.list`，刷新原资源即可，不要再叠加补充版。
 
 ## 其他资源与分开订阅
 
 | 资源 | Quantumult X | Shadowrocket | 用途 |
 | --- | --- | --- | --- |
-| Google AI 精简版 · 88 条 | [qx/ai-core.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai-core.list) | [sr/ai-core.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/ai-core.list) | 单独控制 AI。Gemini、AI Studio、Antigravity、NotebookLM 等，保留 Google 搜索和通用登录的原路径 |
+| Google AI 精简版 · 94 条 | [qx/ai-core.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai-core.list) | [sr/ai-core.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/ai-core.list) | 单独控制 AI。Gemini、AI Studio、Antigravity、NotebookLM 等，保留 Google 搜索和通用登录的原路径 |
 | 媒体 · 52 条 | [qx/media.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/media.list) | [sr/media.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/media.list) | 单独控制媒体。含 Telegram 官方 14 个 IP 段及额外 3 个单独 IP |
-| Google AI 兼容版 · 108 条 | [qx/ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai.list) | [sr/ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/ai.list) | 分开订阅时可替换精简版。使用标准版时只需按上文追加补充版 |
-| 合并版 · 160 条 | [qx/all.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/all.list) | [sr/all.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/all.list) | 兼容版与媒体合并。不要再加上面三条 |
+| Google AI 兼容版 · 114 条 | [qx/ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai.list) | [sr/ai.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/ai.list) | 分开订阅时可替换精简版。使用标准版时只需按上文追加补充版 |
+| 合并版 · 166 条 | [qx/all.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/all.list) | [sr/all.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/all.list) | 兼容版与媒体合并。不要再加上面三条 |
 | 其他视频 CDN · 3 条 | [qx/extra-cdn.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/extra-cdn.list) | [sr/extra-cdn.list](https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr/extra-cdn.list) | 默认不用。仅在记录显示相应请求走错策略时启用，策略同媒体 |
 
 ### QX 分开订阅 · 与标准版二选一
@@ -75,7 +91,7 @@ https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/ai-core.
 https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/qx/media.list, tag=媒体, force-policy=媒体手选, update-interval=86400, opt-parser=false, enabled=true
 ```
 
-**兼容合并版（all.list，160 条）**也可单独使用。它和标准版的策略不同。需要已经存在名为「美国节点」的策略组，AI 走该组，媒体走内置 PROXY。关闭「策略偏好」「资源解析器」「插入资源」，否则可能把两类流量强制改到同一组。
+**兼容合并版（all.list，166 条）**也可单独使用。它和标准版的策略不同。需要已经存在名为「美国节点」的策略组，AI 走该组，媒体走内置 PROXY。关闭「策略偏好」「资源解析器」「插入资源」，否则可能把两类流量强制改到同一组。
 
 ### SR 分开订阅 · 与标准版二选一
 
@@ -95,6 +111,7 @@ RULE-SET,https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr
 | 功能 | 复测动作 | 重点查看 |
 | --- | --- | --- |
 | Gemini、AI Studio | 手机发起新对话，网页刷新模型列表 | `webchannel-robinfrontend-pa.googleapis.com`、`geminiweb-pa.clients6.google.com`、`alkalimakersuite-pa.clients6.google.com` |
+| Gemini 笔记本 | 在 App 与网页版用同一账号打开同一笔记本，核对 Gemini Notebook 关联状态 | `notebook.googleapis.com`、`notebooklm-pa.googleapis.com` 及实际日志里的请求 |
 | Antigravity | 登录、加载模型、建立远程会话 | `daily-cloudcode-pa.googleapis.com`、`aicode.googleapis.com`、`aicode-webchannel.googleapis.com`、`jetski-webchannel.googleapis.com`。配对电脑自身的连接需在电脑上另行核对 |
 | X | 打开未缓存的视频，拖动到中间，查看图片 | `video.twimg.com`、`pbs.twimg.com` |
 | Telegram | 打开未缓存的视频或大图 | 原生客户端常直接连接数据中心 IP，本次快照中带媒体标记的示例有 `149.154.167.151`、`149.154.167.43`、`2001:67c:4e8:f002::b`，不要求固定出现 |
@@ -110,6 +127,8 @@ RULE-SET,https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/sr
 - **回退**。停用新增资源，恢复曾改过的选中节点和模式，重新连接。若额外创建了手选组，可在解除引用后删除。原分流和订阅无需重新导入。
 
 ## 范围与依据
+
+- [Google Notebook API](https://developers.google.com/notebook/reference/rest) 已公开 `notebook.googleapis.com`。另按 [pereval](https://github.com/amak-tech/pereval/blob/HEAD/services.yaml)、[GeoHideDNS](https://github.com/Internet-Helper/GeoHideDNS/blob/HEAD/lists/domains-google.txt)、[martincz](https://github.com/martincz/clash-configuration-generator/blob/HEAD/rules/martincz/AI/AI.yaml) 和 [splify2](https://github.com/splify2/splify2-lists/blob/HEAD/lists/google_ai.lst) 的社区记录补充 5 个精确主机。无法由此推断每个版本的 iOS 应用都会访问这些主机。另见 [Gemini 笔记本关联说明](https://support.google.com/gemini/answer/16972047?hl=zh-Hans&co=GENIE.Platform%3DiOS)。
 
 - Google 附件主机参考 [Forcepoint 的 iOS Gemini 主机记录](https://help.forcepoint.com/fpdsc/mobile-endpoint-agent/ios/online-help/guid-c62f1d81-cbaf-4e0f-ad06-652466fd8677.html)、[上传与媒体下载记录](https://github.com/etrnkz/gemini-unofficial-api/blob/main/docs/protocol.md)及[Pro 图片下载链](https://github.com/Mag1cFall/Gemini-Web2API/blob/main/docs/protocol.md)。这说明它们参与文件传输，无法单凭域名断定地区提示的原因。
 - [Telegram 社区接入点快照](https://ruleset.skk.moe/Internal/mtproto-dc-config.json)与[生成程序](https://github.com/SukkaW/Surge/blob/master/Build/build-telegram.ts)。2026-12-22 20:44（北京时间）的样本包含 21 个不同地址，其中 3 个不在官方静态网段内。仅追加 `95.161.76.100/32`、`95.161.76.101/32`、`194.221.250.50/32`。样本会更新，不能保证以后所有地址都不变。三者只作为补充接入点，未证明为视频专用线路。

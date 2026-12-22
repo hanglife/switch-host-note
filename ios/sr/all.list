@@ -1,4 +1,4 @@
-# SR / all / 2026.12.22.2 / 160 rules
+# SR / all / 2026.12.22.3 / 166 rules
 
 # Gemini and AI Studio
 DOMAIN-SUFFIX,gemini.google.com
@@ -81,6 +81,12 @@ DOMAIN-SUFFIX,notebooklm.google.com
 DOMAIN,notebooklm-pa.googleapis.com
 DOMAIN,notebooklm.googleapis.com
 DOMAIN-SUFFIX,labstailwind.pa.googleapis.com
+DOMAIN,notebook.googleapis.com
+DOMAIN,notebook-pa.googleapis.com
+DOMAIN,notebooklm-pa.clients6.google.com
+DOMAIN,notebooklm.clients6.google.com
+DOMAIN,labstailwind-pa.googleapis.com
+DOMAIN,labstailwind-pa.clients6.google.com
 DOMAIN-SUFFIX,jules.google
 DOMAIN-SUFFIX,jules.google.com
 DOMAIN-SUFFIX,labs.google

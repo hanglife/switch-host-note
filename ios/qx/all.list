@@ -1,4 +1,4 @@
-# QX / all / 2026.12.22.2 / 160 rules
+# QX / all / 2026.12.22.3 / 166 rules
 # Requires the 美国节点 policy. Disable parser and force-policy.
 
 # Gemini and AI Studio
@@ -82,6 +82,12 @@ host-suffix,notebooklm.google.com,美国节点
 host,notebooklm-pa.googleapis.com,美国节点
 host,notebooklm.googleapis.com,美国节点
 host-suffix,labstailwind.pa.googleapis.com,美国节点
+host,notebook.googleapis.com,美国节点
+host,notebook-pa.googleapis.com,美国节点
+host,notebooklm-pa.clients6.google.com,美国节点
+host,notebooklm.clients6.google.com,美国节点
+host,labstailwind-pa.googleapis.com,美国节点
+host,labstailwind-pa.clients6.google.com,美国节点
 host-suffix,jules.google,美国节点
 host-suffix,jules.google.com,美国节点
 host-suffix,labs.google,美国节点

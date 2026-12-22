@@ -1,4 +1,4 @@
-# QX / ai-core / 2026.12.22 / 88 rules
+# QX / ai-core / 2026.12.22.3 / 94 rules
 
 # Gemini and AI Studio
 host-suffix,gemini.google.com,proxy
@@ -81,6 +81,12 @@ host-suffix,notebooklm.google.com,proxy
 host,notebooklm-pa.googleapis.com,proxy
 host,notebooklm.googleapis.com,proxy
 host-suffix,labstailwind.pa.googleapis.com,proxy
+host,notebook.googleapis.com,proxy
+host,notebook-pa.googleapis.com,proxy
+host,notebooklm-pa.clients6.google.com,proxy
+host,notebooklm.clients6.google.com,proxy
+host,labstailwind-pa.googleapis.com,proxy
+host,labstailwind-pa.clients6.google.com,proxy
 host-suffix,jules.google,proxy
 host-suffix,jules.google.com,proxy
 host-suffix,labs.google,proxy

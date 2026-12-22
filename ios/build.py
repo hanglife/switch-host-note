@@ -48,6 +48,9 @@ aicode.googleapis.com aida.googleapis.com
 LABS = """
 notebook.google notebook.google.com notebooklm.google notebooklm.google.com
 =notebooklm-pa.googleapis.com =notebooklm.googleapis.com labstailwind.pa.googleapis.com
+=notebook.googleapis.com =notebook-pa.googleapis.com
+=notebooklm-pa.clients6.google.com =notebooklm.clients6.google.com
+=labstailwind-pa.googleapis.com =labstailwind-pa.clients6.google.com
 jules.google jules.google.com labs.google labs.google.com
 flow.google flow.google.com aisandbox-pa.googleapis.com
 opal.google opal.google.com stitch.withgoogle.com deepmind.google deepmind.com
@@ -91,10 +94,13 @@ core = [('Gemini and AI Studio', AI), ('Antigravity and developer APIs', DEV),
         ('NotebookLM and Google AI tools', LABS)]
 shared = [('Shared Google hosts - see ai-core.list for narrower scope', SHARED)]
 ai = core + shared
-media = [('X', X), ('Telegram', TG), ('Media sites', SITES), ('Telegram IP', CIDR),
-         ('Telegram - additional individual access points', TG_EXTRA)]
+social_domains = [('X', X), ('Telegram', TG)]
+social_ips = [('Telegram IP', CIDR), ('Telegram - additional individual access points', TG_EXTRA)]
+sites = [('Media sites', SITES)]
+media = social_domains + sites + social_ips
 bundles = {'ai': ai, 'ai-core': core, 'media': media, 'all': ai + media,
            'standard': core + media, 'google-shared': shared,
+           'social': social_domains + social_ips, 'sites': sites,
            'extra-cdn': [('Optional shared CDNs', EXTRA)]}
 
 def records(groups):
@@ -114,8 +120,8 @@ def render(client, name):
     entries = list(records(bundles[name]))
     # Leave existing subscriptions byte-identical unless their content changed.
     revision = VERSION + {
-        'standard': '.1', 'media': '.1', 'ai': '.2', 'all': '.2', 'google-shared': '.2'
-    }.get(name, '')
+        'media': '.1', 'google-shared': '.2', 'extra-cdn': ''
+    }.get(name, '.3')
     lines = [f'# {client.upper()} / {name} / {revision} / {len(entries)} rules']
     if client == 'qx' and name == 'all':
         lines.append('# Requires the 美国节点 policy. Disable parser and force-policy.')
