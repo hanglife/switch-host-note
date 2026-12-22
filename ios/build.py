@@ -82,11 +82,16 @@ CIDR = """
 185.76.151.0/24 2001:b28:f23d::/48 2001:b28:f23f::/48 2001:67c:4e8::/48
 2001:b28:f23c::/48 2a0a:f280::/32
 """
+# Additional access points observed 2026-12-22, outside Telegram's public CIDRs.
+# https://ruleset.skk.moe/Internal/mtproto-dc-config.json
+TG_EXTRA = '95.161.76.100/32 95.161.76.101/32 194.221.250.50/32'
 core = [('Gemini and AI Studio', AI), ('Antigravity and developer APIs', DEV),
         ('NotebookLM and Google AI tools', LABS)]
 ai = core + [('Shared Google hosts - see ai-core.list for narrower scope', SHARED)]
-media = [('X', X), ('Telegram', TG), ('Media sites', SITES), ('Telegram IP', CIDR)]
+media = [('X', X), ('Telegram', TG), ('Media sites', SITES), ('Telegram IP', CIDR),
+         ('Telegram - additional individual access points', TG_EXTRA)]
 bundles = {'ai': ai, 'ai-core': core, 'media': media, 'all': ai + media,
+           'standard': core + media,
            'extra-cdn': [('Optional shared CDNs', EXTRA)]}
 
 def records(groups):
@@ -104,9 +109,12 @@ def records(groups):
 
 def render(client, name):
     entries = list(records(bundles[name]))
-    lines = [f'# {client.upper()} / {name} / {VERSION} / {len(entries)} rules']
+    revision = VERSION + ('.1' if name in ('standard', 'all', 'media') else '')
+    lines = [f'# {client.upper()} / {name} / {revision} / {len(entries)} rules']
     if client == 'qx' and name == 'all':
         lines.append('# Requires the 美国节点 policy. Disable parser and force-policy.')
+    if client == 'qx' and name == 'standard':
+        lines.append('# Requires 美国节点 and 媒体手选. Disable parser and force-policy.')
     last = None
     for label, kind, value in entries:
         if label != last:
@@ -114,7 +122,11 @@ def render(client, name):
             last = label
         if client == 'qx':
             tag = {'exact':'host', 'suffix':'host-suffix', 'v4':'ip-cidr', 'v6':'ip6-cidr'}[kind]
-            policy = '美国节点' if name == 'all' and label in dict(ai) else 'proxy'
+            policy = 'proxy'
+            if name in ('all', 'standard') and label in dict(ai):
+                policy = '美国节点'
+            elif name == 'standard':
+                policy = '媒体手选'
             lines.append(f'{tag},{value},{policy}')
         else:
             tag = {'exact':'DOMAIN', 'suffix':'DOMAIN-SUFFIX', 'v4':'IP-CIDR', 'v6':'IP-CIDR'}[kind]

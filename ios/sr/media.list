@@ -1,4 +1,4 @@
-# SR / media / 2026.12.22 / 49 rules
+# SR / media / 2026.12.22.1 / 52 rules
 
 # X
 DOMAIN-SUFFIX,x.com
@@ -56,3 +56,8 @@ IP-CIDR,2001:b28:f23f::/48,no-resolve
 IP-CIDR,2001:67c:4e8::/48,no-resolve
 IP-CIDR,2001:b28:f23c::/48,no-resolve
 IP-CIDR,2a0a:f280::/32,no-resolve
+
+# Telegram - additional individual access points
+IP-CIDR,95.161.76.100/32,no-resolve
+IP-CIDR,95.161.76.101/32,no-resolve
+IP-CIDR,194.221.250.50/32,no-resolve
