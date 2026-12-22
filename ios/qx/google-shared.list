@@ -1,0 +1,24 @@
+# QX / google-shared / 2026.12.22.2 / 20 rules
+# Optional addition to standard.list. Requires 美国节点.
+
+# Shared Google hosts - see ai-core.list for narrower scope
+host,accounts.google.com,美国节点
+host,oauth2.googleapis.com,美国节点
+host,www.googleapis.com,美国节点
+host,oauthaccountmanager.googleapis.com,美国节点
+host,cloudresourcemanager.clients6.google.com,美国节点
+host,cloudresourcemanager.googleapis.com,美国节点
+host,www.google.com,美国节点
+host,apis.google.com,美国节点
+host,ogs.google.com,美国节点
+host,jnn-pa.googleapis.com,美国节点
+host,waa-pa.clients6.google.com,美国节点
+host,push.clients6.google.com,美国节点
+host,www.gstatic.com,美国节点
+host,ssl.gstatic.com,美国节点
+host,lh3.googleusercontent.com,美国节点
+host,lh5.googleusercontent.com,美国节点
+host,lh3.google.com,美国节点
+host,content-push.googleapis.com,美国节点
+host,work.fife.usercontent.google.com,美国节点
+host,contribution.usercontent.google.com,美国节点

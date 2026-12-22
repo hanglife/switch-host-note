@@ -1,4 +1,4 @@
-# QX / all / 2026.12.22.1 / 157 rules
+# QX / all / 2026.12.22.2 / 160 rules
 # Requires the 美国节点 policy. Disable parser and force-policy.
 
 # Gemini and AI Studio
@@ -113,6 +113,9 @@ host,ssl.gstatic.com,美国节点
 host,lh3.googleusercontent.com,美国节点
 host,lh5.googleusercontent.com,美国节点
 host,lh3.google.com,美国节点
+host,content-push.googleapis.com,美国节点
+host,work.fife.usercontent.google.com,美国节点
+host,contribution.usercontent.google.com,美国节点
 
 # X
 host-suffix,x.com,proxy

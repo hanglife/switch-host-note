@@ -1,4 +1,4 @@
-# SR / all / 2026.12.22.1 / 157 rules
+# SR / all / 2026.12.22.2 / 160 rules
 
 # Gemini and AI Studio
 DOMAIN-SUFFIX,gemini.google.com
@@ -112,6 +112,9 @@ DOMAIN,ssl.gstatic.com
 DOMAIN,lh3.googleusercontent.com
 DOMAIN,lh5.googleusercontent.com
 DOMAIN,lh3.google.com
+DOMAIN,content-push.googleapis.com
+DOMAIN,work.fife.usercontent.google.com
+DOMAIN,contribution.usercontent.google.com
 
 # X
 DOMAIN-SUFFIX,x.com

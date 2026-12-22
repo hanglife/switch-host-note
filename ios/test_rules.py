@@ -8,7 +8,42 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent
 CLIENTS = ('qx','sr')
-NAMES = ('ai','ai-core','media','all','standard','extra-cdn')
+NAMES = ('ai','ai-core','media','all','standard','extra-cdn','google-shared')
+
+
+# Independent checkpoints for 2026-12-22. Compare these with upstream when refreshing.
+# https://core.telegram.org/resources/cidr.txt
+PUBLISHED_NETS = frozenset("""
+    91.108.56.0/22 91.108.4.0/22 91.108.8.0/22
+    91.108.16.0/22 91.108.12.0/22 149.154.160.0/20
+    91.105.192.0/23 91.108.20.0/22 185.76.151.0/24
+    2001:b28:f23d::/48 2001:b28:f23f::/48 2001:67c:4e8::/48
+    2001:b28:f23c::/48 2a0a:f280::/32
+""".split())
+# https://ruleset.skk.moe/Internal/mtproto-dc-config.json (2026-12-22 20:44 CST)
+DC_ADDRESSES = frozenset("""
+    149.154.175.50 149.154.175.54 2001:b28:f23d:f001::a
+    95.161.76.100 149.154.167.41 149.154.167.50
+    149.154.167.51 149.154.167.151 2001:67c:4e8:f002::a
+    2001:67c:4e8:f002::b 149.154.175.100 2001:b28:f23d:f003::a
+    95.161.76.101 149.154.167.43 149.154.167.91
+    194.221.250.50 2001:67c:4e8:f004::a 2001:67c:4e8:f004::b
+    91.108.56.139 149.154.171.5 2001:b28:f23f:f005::a
+""".split())
+# TelegramMessenger/Telegram-iOS, production seedAddressList in Network.swift
+IOS_SEEDS = frozenset("""
+    149.154.175.50 2001:b28:f23d:f001::a 149.154.167.50
+    95.161.76.100 2001:67c:4e8:f002::a 149.154.175.100
+    2001:b28:f23d:f003::a 149.154.167.91 2001:67c:4e8:f004::a
+    149.154.171.5 2001:b28:f23f:f005::a
+""".split())
+# Cats-Team/AdRules@59f082c, X suffixes blocked before the media rule.
+AD_EXCEPTIONS = frozenset("""
+    ads-api.twitter.com ads-api.x.com ads-bidder-api.twitter.com
+    ads.twitter.com analytics.twitter.com p.twitter.com
+    scribe.twitter.com syndication-o.twitter.com syndication.twitter.com
+    t.e.x.com urls.api.twitter.com
+""".split())
 
 
 def parse(client, name):
@@ -61,12 +96,17 @@ class TestRules(unittest.TestCase):
             self.assertTrue(q)
             self.assertEqual([x[:2] for x in q], [x[:2] for x in s])
             self.assertEqual(len(q),len({v for k,v,p in q}))
-            if name not in ('all', 'standard'):
+            if name == 'google-shared':
+                self.assertTrue(all(k == 'exact' and p == '美国节点' for k,v,p in q))
+            elif name not in ('all', 'standard'):
                 self.assertTrue(all(p == 'proxy' for k,v,p in q))
         for c in CLIENTS:
             combined = parse(c,'all')
             ai, media = parse(c,'ai'), parse(c,'media')
             core, standard = parse(c,'ai-core'), parse(c,'standard')
+            shared = parse(c,'google-shared')
+            self.assertEqual([r[:2] for r in ai],[r[:2] for r in core+shared])
+            self.assertFalse({r[1] for r in standard} & {r[1] for r in shared})
             self.assertEqual([r[:2] for r in standard], [r[:2] for r in core+media])
             self.assertEqual([r[:2] for r in combined], [r[:2] for r in ai+media])
             self.assertLess(set(parse(c,'ai-core')),set(ai))
@@ -84,8 +124,14 @@ class TestRules(unittest.TestCase):
                 alkalimakersuite-pa.clients6.google.com webchannel-alkalimakersuite-pa.clients.google.com
                 geminiweb-pa.clients6.google.com generativelanguage.googleapis.com
                 notebooklm.google.com""",
-            'shared': """www.google.com accounts.google.com oauth2.googleapis.com
-                www.googleapis.com www.gstatic.com lh3.googleusercontent.com""",
+            'google-shared': """www.google.com accounts.google.com oauth2.googleapis.com
+                www.googleapis.com www.gstatic.com lh3.googleusercontent.com
+                oauthaccountmanager.googleapis.com cloudresourcemanager.clients6.google.com
+                cloudresourcemanager.googleapis.com apis.google.com ogs.google.com
+                jnn-pa.googleapis.com waa-pa.clients6.google.com push.clients6.google.com
+                ssl.gstatic.com lh5.googleusercontent.com lh3.google.com
+                content-push.googleapis.com work.fife.usercontent.google.com
+                contribution.usercontent.google.com""",
             'media': """x.com api.x.com twitter.com pbs.twimg.com video.twimg.com
                 abs.twimg.com ton.twitter.com twitter.map.fastly.net t.me web.telegram.org
                 cdn1.telegram-cdn.org cdn-telegram.org 149.154.167.51 91.108.56.100
@@ -103,13 +149,16 @@ class TestRules(unittest.TestCase):
                 chatgpt.com github.com www.apple.com www.doubleclick.net 127.0.0.1
                 192.168.1.1 91.108.0.1 149.154.159.255 149.154.176.0
                 2a0a:f281::1 2001:b28:f23e::1 2001:db8::1
-                95.161.76.99 95.161.76.102 194.221.250.49 194.221.250.51"""}
+                95.161.76.99 95.161.76.102 194.221.250.49 194.221.250.51
+                unrelated.usercontent.google.com other.work.fife.usercontent.google.com
+                other.content-push.googleapis.com foo.contribution.usercontent.google.com
+                work.fife.usercontent.google.com.example.org"""}
         for c in CLIENTS:
             for name in NAMES:
                 rules = parse(c,name)
                 for group, targets in samples.items():
                     allowed = (group == name or
-                               (name in ('all','ai') and group in ('ai-core','shared')) or
+                               (name in ('all','ai') and group in ('ai-core','google-shared')) or
                                (name == 'standard' and group in ('ai-core','media')) or
                                (name == 'all' and group == 'media'))
                     for target in targets.split():
@@ -127,6 +176,66 @@ class TestRules(unittest.TestCase):
                 for edge in (net.network_address,net.broadcast_address):
                     self.assertTrue(matches(rules,str(edge)))
             self.assertFalse(any(k.startswith('v') for k,v,p in parse(c,'ai')))
+
+
+    def test_telegram_checkpoints(self):
+        self.assertEqual((len(PUBLISHED_NETS),len(DC_ADDRESSES),len(IOS_SEEDS)), (14,21,11))
+        for client in CLIENTS:
+            for name in ('media','all','standard'):
+                rules = parse(client,name)
+                actual = {v for k,v,_ in rules if k.startswith('v')}
+                extras = {'95.161.76.100/32','95.161.76.101/32','194.221.250.50/32'}
+                self.assertEqual(actual, PUBLISHED_NETS | extras)
+                for target in DC_ADDRESSES | IOS_SEEDS:
+                    self.assertTrue(matches(rules,target), (client,name,target))
+
+    def test_five_scenarios(self):
+        # Reference first-match model. No DNS, network, GeoIP, apps or real node selection.
+        cases = {
+            'AI': """gemini.google.com webchannel-robinfrontend-pa.googleapis.com aistudio.google.com
+                alkalimakersuite-pa.clients6.google.com generativelanguage.googleapis.com
+                geminiweb-pa.clients6.google.com antigravity.google.com aicode.googleapis.com
+                daily-cloudcode-pa.googleapis.com jetski-webchannel.googleapis.com""".split(),
+            'X': """x.com api.x.com t.co api.twitter.com video.twimg.com pbs.twimg.com abs.twimg.com
+                prod-fastly-us-east-1.video.pscp.tv twitter.map.fastly.net""".split(),
+            'Telegram': ['t.me','web.telegram.org','cdn1.telegram-cdn.org',*sorted(DC_ADDRESSES)],
+            'Hanime1': ['hanime1.me','vdownload.hembed.com','1497203185.rsc.cdn77.org'],
+            'NH': ['nhentai.net']+[f'{p}{n}.nhentai.net' for p in ('i','t') for n in ('',1,2,3,4)]}
+        self.assertEqual(sum(map(len,cases.values())),57)
+        for client in CLIENTS:
+            rules = parse(client,'standard')
+            rejects = [('suffix',d,'reject') for d in AD_EXCEPTIONS]
+            ads_first = rejects + rules
+            for service, targets in cases.items():
+                expected = ('美国节点' if service=='AI' else '媒体手选') if client=='qx' else ''
+                for target in targets:
+                    hits = [r for r in ads_first if matches([r],target)]
+                    self.assertEqual(len(hits),1,(client,service,target,hits))
+                    self.assertEqual(hits[0][2],expected,(client,service,target))
+            for target in AD_EXCEPTIONS:
+                winner = next(r for r in ads_first if matches([r],target))
+                self.assertEqual(winner[2],'reject')
+                self.assertTrue(matches(rules,target),target)  # order really matters
+
+    def test_suffix_boundaries_and_exact_hosts(self):
+        for client in CLIENTS:
+            for name in NAMES:
+                rules = parse(client,name)
+                for kind,d,_ in rules:
+                    if kind.startswith('v'):
+                        continue
+                    for target, expected in ((d,True),('edge.'+d,kind=='suffix'),
+                                             ('bad-'+d,False),(d+'.example.invalid',False)):
+                        hits = sum(matches([r],target) for r in rules)
+                        self.assertEqual(hits,int(expected),(client,name,target,hits))
+
+    def test_documented_subscriptions(self):
+        doc = (ROOT / 'README.md').read_text(encoding='utf-8')
+        prefix = 'https://raw.githubusercontent.com/hanglife/switch-host-note/main/ios/'
+        refs = set(re.findall(re.escape(prefix)+r'([a-z/-]+\.list)',doc))
+        self.assertEqual(refs,{c+'/'+name+'.list' for c in CLIENTS for name in NAMES})
+        for client in CLIENTS:
+            self.assertEqual({p.stem for p in (ROOT/client).glob('*.list')},set(NAMES))
 
     def test_qx_add_resource(self):
         doc = (ROOT / 'README.md').read_text(encoding='utf-8')

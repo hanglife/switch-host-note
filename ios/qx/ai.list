@@ -1,4 +1,4 @@
-# QX / ai / 2026.12.22 / 105 rules
+# QX / ai / 2026.12.22.2 / 108 rules
 
 # Gemini and AI Studio
 host-suffix,gemini.google.com,proxy
@@ -112,3 +112,6 @@ host,ssl.gstatic.com,proxy
 host,lh3.googleusercontent.com,proxy
 host,lh5.googleusercontent.com,proxy
 host,lh3.google.com,proxy
+host,content-push.googleapis.com,proxy
+host,work.fife.usercontent.google.com,proxy
+host,contribution.usercontent.google.com,proxy

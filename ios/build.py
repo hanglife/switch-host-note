@@ -60,6 +60,8 @@ SHARED = """
 =ogs.google.com =jnn-pa.googleapis.com =waa-pa.clients6.google.com
 =push.clients6.google.com =www.gstatic.com =ssl.gstatic.com
 =lh3.googleusercontent.com =lh5.googleusercontent.com =lh3.google.com
+=content-push.googleapis.com =work.fife.usercontent.google.com
+=contribution.usercontent.google.com
 """
 X = """
 x.com twitter.com t.co twimg.com twimg.co twimg.org twvid.com
@@ -87,11 +89,12 @@ CIDR = """
 TG_EXTRA = '95.161.76.100/32 95.161.76.101/32 194.221.250.50/32'
 core = [('Gemini and AI Studio', AI), ('Antigravity and developer APIs', DEV),
         ('NotebookLM and Google AI tools', LABS)]
-ai = core + [('Shared Google hosts - see ai-core.list for narrower scope', SHARED)]
+shared = [('Shared Google hosts - see ai-core.list for narrower scope', SHARED)]
+ai = core + shared
 media = [('X', X), ('Telegram', TG), ('Media sites', SITES), ('Telegram IP', CIDR),
          ('Telegram - additional individual access points', TG_EXTRA)]
 bundles = {'ai': ai, 'ai-core': core, 'media': media, 'all': ai + media,
-           'standard': core + media,
+           'standard': core + media, 'google-shared': shared,
            'extra-cdn': [('Optional shared CDNs', EXTRA)]}
 
 def records(groups):
@@ -109,12 +112,17 @@ def records(groups):
 
 def render(client, name):
     entries = list(records(bundles[name]))
-    revision = VERSION + ('.1' if name in ('standard', 'all', 'media') else '')
+    # Leave existing subscriptions byte-identical unless their content changed.
+    revision = VERSION + {
+        'standard': '.1', 'media': '.1', 'ai': '.2', 'all': '.2', 'google-shared': '.2'
+    }.get(name, '')
     lines = [f'# {client.upper()} / {name} / {revision} / {len(entries)} rules']
     if client == 'qx' and name == 'all':
         lines.append('# Requires the 美国节点 policy. Disable parser and force-policy.')
     if client == 'qx' and name == 'standard':
         lines.append('# Requires 美国节点 and 媒体手选. Disable parser and force-policy.')
+    if client == 'qx' and name == 'google-shared':
+        lines.append('# Optional addition to standard.list. Requires 美国节点.')
     last = None
     for label, kind, value in entries:
         if label != last:
@@ -123,7 +131,7 @@ def render(client, name):
         if client == 'qx':
             tag = {'exact':'host', 'suffix':'host-suffix', 'v4':'ip-cidr', 'v6':'ip6-cidr'}[kind]
             policy = 'proxy'
-            if name in ('all', 'standard') and label in dict(ai):
+            if name in ('all', 'standard', 'google-shared') and label in dict(ai):
                 policy = '美国节点'
             elif name == 'standard':
                 policy = '媒体手选'

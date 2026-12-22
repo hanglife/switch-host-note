@@ -1,0 +1,23 @@
+# SR / google-shared / 2026.12.22.2 / 20 rules
+
+# Shared Google hosts - see ai-core.list for narrower scope
+DOMAIN,accounts.google.com
+DOMAIN,oauth2.googleapis.com
+DOMAIN,www.googleapis.com
+DOMAIN,oauthaccountmanager.googleapis.com
+DOMAIN,cloudresourcemanager.clients6.google.com
+DOMAIN,cloudresourcemanager.googleapis.com
+DOMAIN,www.google.com
+DOMAIN,apis.google.com
+DOMAIN,ogs.google.com
+DOMAIN,jnn-pa.googleapis.com
+DOMAIN,waa-pa.clients6.google.com
+DOMAIN,push.clients6.google.com
+DOMAIN,www.gstatic.com
+DOMAIN,ssl.gstatic.com
+DOMAIN,lh3.googleusercontent.com
+DOMAIN,lh5.googleusercontent.com
+DOMAIN,lh3.google.com
+DOMAIN,content-push.googleapis.com
+DOMAIN,work.fife.usercontent.google.com
+DOMAIN,contribution.usercontent.google.com
