@@ -1,0 +1,6 @@
+# QX / extra-cdn / 2026.12.22 / 3 rules
+
+# Optional shared CDNs
+host-suffix,sb-cd.com,proxy
+host-suffix,sacdnssedge.com,proxy
+host-suffix,growcdnssedge.com,proxy
